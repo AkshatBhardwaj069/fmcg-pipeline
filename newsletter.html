@@ -541,8 +541,6 @@
       style="font-family:'Source Serif 4',serif;font-size:12px;font-weight:300;color:#555;letter-spacing:0.3px;">
       FMCG Deal Intelligence — Newsletter Generator
     </span>
-    <button class="btn" onclick="document.getElementById('file-input').click()">Load JSON</button>
-    <input type="file" id="file-input" accept=".json" style="display:none" onchange="loadJSON(event)">
     <button class="btn btn-primary" onclick="window.print()">Download PDF</button>
   </div>
 
@@ -764,22 +762,6 @@
 
       document.getElementById('newsletter').innerHTML = html;
       document.title = `${m.title} — Issue ${m.issue}`;
-    }
-
-    /* ── Load JSON from file ── */
-    function loadJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const data = JSON.parse(e.target.result);
-          render(data);
-        } catch (err) {
-          alert('Invalid JSON: ' + err.message);
-        }
-      };
-      reader.readAsText(file);
     }
 
     /* ── Boot with injected data or default data ── */

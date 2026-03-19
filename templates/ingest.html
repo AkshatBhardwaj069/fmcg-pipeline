@@ -66,9 +66,6 @@
 <div class="btn-row">
     <a class="btn" href="/preview" id="preview-btn" {% if not data_loaded %}style="pointer-events:none;opacity:.5" {%
         endif %}>Preview data →</a>
-    <form method="post" action="/use-sample" id="sample-form" style="display:none">
-        <button type="submit" class="btn primary">Use sample & run →</button>
-    </form>
     <a class="btn primary" href="/run" id="run-btn" {% if not data_loaded %}style="pointer-events:none;opacity:.5" {%
         endif %}>Run pipeline →</a>
 </div>
@@ -79,8 +76,15 @@
         document.getElementById('src-' + src).classList.add('selected');
         document.getElementById('upload-zone').style.display = src === 'upload' ? 'block' : 'none';
         document.getElementById('sample-zone').style.display = src === 'sample' ? 'block' : 'none';
-        document.getElementById('sample-form').style.display = src === 'sample' ? 'block' : 'none';
-        document.getElementById('run-btn').style.display = src === 'sample' ? 'none' : 'inline-flex';
+
+        let hasData = false;
+        if (src === 'sample') hasData = true;
+        {% if data_loaded %} hasData = true; {% endif %}
+
+        document.getElementById('preview-btn').style.pointerEvents = hasData ? 'auto' : 'none';
+        document.getElementById('preview-btn').style.opacity = hasData ? '1' : '0.5';
+        document.getElementById('run-btn').style.pointerEvents = hasData ? 'auto' : 'none';
+        document.getElementById('run-btn').style.opacity = hasData ? '1' : '0.5';
     }
 
     // Drag & drop
