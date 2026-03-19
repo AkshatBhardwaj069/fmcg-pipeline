@@ -1,0 +1,16 @@
+<!-- HTMX partial: returned after file upload -->
+<div class="file-loaded">
+    <div>
+        <div class="file-name">{{ filename }}</div>
+        <div class="file-meta">{{ row_count }} rows loaded</div>
+    </div>
+    <div class="file-badge">Loaded</div>
+</div>
+<script>
+    // Enable buttons after upload
+    document.getElementById('preview-btn').style.pointerEvents = 'auto';
+    document.getElementById('preview-btn').style.opacity = '1';
+    document.getElementById('run-btn').style.pointerEvents = 'auto';
+    document.getElementById('run-btn').style.opacity = '1';
+    document.getElementById('upload-zone').style.display = 'none';
+</script>

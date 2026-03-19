@@ -1,0 +1,22 @@
+# Environment variables
+.env
+
+# Auto-generated outputs
+newsletter_data.json
+newsletter_data.js
+logs/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Vercel internal
+.vercel/
+
+# Old backups
+wait/
+working/

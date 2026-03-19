@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="preview-bar">
+    <div class="preview-stats">
+        <div class="pstat"><span>{{ rows|length }}</span> total rows</div>
+        <div class="pstat"><span>3</span> columns</div>
+    </div>
+    <div style="font-size:11px;color:var(--text-secondary)">First {{ [rows|length, 10]|min }} rows</div>
+</div>
+
+<div class="notice">
+    The pipeline will keyword-filter headlines first, then Agent 1 will score FMCG relevance, deduplicate, and club
+    related rows.
+    Agent 2 will scrape each source URL and extract all deal details from the articles.
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th style="width:6%">#</th>
+                <th style="width:50%">Headline</th>
+                <th style="width:14%">Date</th>
+                <th style="width:30%">Source</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows[:10] %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ row.headline }}</td>
+                <td>{{ row.date or '—' }}</td>
+                <td style="font-size:10px;color:var(--text-secondary)">{{ row.source_domain }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if rows|length > 10 %}
+<div style="font-size:11px;color:var(--text-secondary);margin-bottom:16px">
+    + {{ rows|length - 10 }} more rows
+</div>
+{% endif %}
+
+<div class="btn-row">
+    <a class="btn" href="/">← Back</a>
+    <a class="btn primary" href="/run">Run pipeline →</a>
+</div>
+{% endblock %}

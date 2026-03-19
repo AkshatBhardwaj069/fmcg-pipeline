@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FMCG Deal Intelligence</title>
+    <meta name="description" content="FMCG Deal Intelligence Pipeline — M&A & Investments newsletter generator">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12/dist/ext/sse.js"></script>
+</head>
+
+<body>
+    <div class="app">
+        <div class="topbar">
+            <div>
+                <div class="app-title">FMCG Deal Intelligence</div>
+                <div class="app-sub">Newsletter pipeline</div>
+            </div>
+            <div class="step-pills">
+                <a class="pill {% if step == 1 %}active{% elif step > 1 %}done{% endif %}" href="/">1 · Ingest</a>
+                <a class="pill {% if step == 2 %}active{% elif step > 2 %}done{% endif %}" href="/preview" {% if step <
+                    2 %}style="pointer-events:none;opacity:.5" {% endif %}>2 · Preview</a>
+                <span class="pill {% if step == 3 %}active{% elif step > 3 %}done{% endif %}" {% if step < 3
+                    %}style="pointer-events:none;opacity:.5" {% endif %}>3 · Run</span>
+                <a class="pill {% if step == 4 %}active{% endif %}" href="/output" {% if step < 4
+                    %}style="pointer-events:none;opacity:.5" {% endif %}>4 · Output</a>
+            </div>
+        </div>
+
+        <div class="screen">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+
+</html>

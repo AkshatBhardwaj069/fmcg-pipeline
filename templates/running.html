@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="pipeline-stages">
+    <div class="stage-row" id="stage-1">
+        <div class="stage-dot s-wait" id="d1">1</div>
+        <div class="stage-body">
+            <div class="stage-name">Keyword Pre-filter</div>
+            <div class="stage-detail" id="det1">Waiting…</div>
+        </div>
+        <div class="stage-time" id="t1">—</div>
+    </div>
+    <div class="stage-row" id="stage-2">
+        <div class="stage-dot s-wait" id="d2">2</div>
+        <div class="stage-body">
+            <div class="stage-name">Agent 1 — Headline LLM Filter</div>
+            <div class="stage-detail" id="det2">Waiting…</div>
+        </div>
+        <div class="stage-time" id="t2">—</div>
+    </div>
+    <div class="stage-row" id="stage-3">
+        <div class="stage-dot s-wait" id="d3">3</div>
+        <div class="stage-body">
+            <div class="stage-name">Batch URL Scraping</div>
+            <div class="stage-detail" id="det3">Waiting…</div>
+        </div>
+        <div class="stage-time" id="t3">—</div>
+    </div>
+    <div class="stage-row" id="stage-4">
+        <div class="stage-dot s-wait" id="d4">4</div>
+        <div class="stage-body">
+            <div class="stage-name">Agent 2 — Per-deal Enrichment</div>
+            <div class="stage-detail" id="det4">Waiting…</div>
+            <div class="prog-wrap" style="display:none" id="prog4-wrap">
+                <div class="prog-bar" id="prog4" style="width:0%"></div>
+            </div>
+        </div>
+        <div class="stage-time" id="t4">—</div>
+    </div>
+    <div class="stage-row" id="stage-5">
+        <div class="stage-dot s-wait" id="d5">5</div>
+        <div class="stage-body">
+            <div class="stage-name">Agent 3 — JSON Assembler</div>
+            <div class="stage-detail" id="det5">Waiting…</div>
+        </div>
+        <div class="stage-time" id="t5">—</div>
+    </div>
+</div>
+
+<div class="log-box" id="log-box"></div>
+
+<div class="btn-row" style="margin-top:16px">
+    <a class="btn" href="/">← Start over</a>
+    <a class="btn primary" id="to-output-btn" href="/output" style="display:none">View output →</a>
+</div>
+
+<script>
+    const evtSource = new EventSource('/run/stream');
+    const logBox = document.getElementById('log-box');
+
+    evtSource.onmessage = function (e) {
+        const data = JSON.parse(e.data);
+
+        // Append to log box
+        if (data.log) {
+            const div = document.createElement('div');
+            div.className = data.level || 'lb';
+            div.textContent = data.log;
+            logBox.appendChild(div);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // Update stages
+        if (data.stage && data.status) {
+            const dot = document.getElementById('d' + data.stage);
+            const det = document.getElementById('det' + data.stage);
+
+            if (data.status === 'running') {
+                dot.className = 'stage-dot s-run';
+                dot.innerHTML = '<span class="spinner"></span>';
+                if (data.detail) det.textContent = data.detail;
+            } else if (data.status === 'done') {
+                dot.className = 'stage-dot s-done';
+                dot.textContent = '✓';
+                if (data.detail) det.textContent = data.detail;
+                if (data.time) document.getElementById('t' + data.stage).textContent = data.time;
+            } else if (data.status === 'error') {
+                dot.className = 'stage-dot s-error';
+                dot.textContent = '✗';
+                if (data.detail) det.textContent = data.detail;
+            }
+        }
+
+        // Progress bar for Agent 2
+        if (data.progress !== undefined) {
+            document.getElementById('prog4-wrap').style.display = 'block';
+            document.getElementById('prog4').style.width = data.progress + '%';
+        }
+
+        // Pipeline complete
+        if (data.done) {
+            evtSource.close();
+            document.getElementById('to-output-btn').style.display = 'inline-flex';
+        }
+
+        // Pipeline error
+        if (data.error) {
+            evtSource.close();
+            const div = document.createElement('div');
+            div.className = 'le';
+            div.textContent = '[ERROR] ' + data.error;
+            logBox.appendChild(div);
+        }
+    };
+
+    evtSource.onerror = function () {
+        evtSource.close();
+    };
+</script>
+{% endblock %}

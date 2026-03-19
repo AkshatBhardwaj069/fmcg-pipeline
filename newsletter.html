@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FMCG Deal Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ── Reset ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── Screen layout ── */
+    body {
+      background: #f0ede8;
+      font-family: 'Source Serif 4', Georgia, serif;
+      min-height: 100vh;
+      padding: 40px 20px 60px;
+    }
+
+    /* ── Toolbar (screen only) ── */
+    #toolbar {
+      max-width: 800px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #toolbar label {
+      font-family: 'Source Serif 4', serif;
+      font-size: 12px;
+      font-weight: 300;
+      color: #555;
+      letter-spacing: 0.3px;
+    }
+
+    #json-input {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      padding: 8px 10px;
+      border: 0.5px solid #bbb;
+      border-radius: 3px;
+      background: #fff;
+      color: #222;
+      resize: none;
+      height: 36px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .btn {
+      font-family: 'Source Serif 4', serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border: 0.5px solid #222;
+      background: transparent;
+      color: #222;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border-radius: 2px;
+    }
+
+    .btn:hover {
+      background: #222;
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: #222;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #000;
+    }
+
+    /* ── Newsletter card ── */
+    #newsletter {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 48px 52px 52px;
+      box-shadow: 0 2px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ── Masthead ── */
+    .masthead {
+      border-top: 3px solid #111;
+      border-bottom: 0.5px solid #bbb;
+      padding: 18px 0 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    .masthead-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      line-height: 1;
+      color: #111;
+    }
+
+    .masthead-meta {
+      font-size: 11px;
+      color: #666;
+      text-align: right;
+      line-height: 1.7;
+      font-weight: 300;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    /* ── Edition bar ── */
+    .edition-bar {
+      background: #111;
+      color: #fff;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 5px 0 4px;
+      text-align: center;
+      font-weight: 300;
+      margin-bottom: 28px;
+    }
+
+    /* ── Snapshot ── */
+    .snapshot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 0.5px solid #bbb;
+      margin-bottom: 28px;
+    }
+
+    .snapshot-cell {
+      padding: 14px 16px 12px;
+      border-right: 0.5px solid #bbb;
+    }
+
+    .snapshot-cell:last-child {
+      border-right: none;
+    }
+
+    .snapshot-label {
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #888;
+      font-weight: 300;
+      margin-bottom: 4px;
+    }
+
+    .snapshot-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1;
+      color: #111;
+    }
+
+    .snapshot-sub {
+      font-size: 11px;
+      color: #888;
+      margin-top: 3px;
+      font-weight: 300;
+    }
+
+    /* ── Section rule ── */
+    .section-rule {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 400;
+      color: #888;
+      white-space: nowrap;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 0.5px;
+      background: #bbb;
+    }
+
+    /* ── Deal items ── */
+    .deal-item {
+      display: grid;
+      grid-template-columns: 1fr 160px;
+      gap: 20px;
+      padding: 18px 0;
+      border-bottom: 0.5px solid #ddd;
+      align-items: start;
+    }
+
+    .deal-item:last-child {
+      border-bottom: none;
+    }
+
+    .deal-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 6px;
+      color: #111;
+    }
+
+    .deal-body {
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #555;
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+
+    .tags {
+      margin-bottom: 6px;
+    }
+
+    .deal-tag {
+      display: inline-block;
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border: 0.5px solid #bbb;
+      color: #777;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .watch-tag {
+      display: inline-block;
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border: 0.5px solid #b97500;
+      color: #b97500;
+      margin-right: 4px;
+    }
+
+    .source-link {
+      font-size: 11px;
+      color: #666;
+      text-decoration: none;
+      border-bottom: 0.5px solid #bbb;
+      padding-bottom: 1px;
+      font-weight: 300;
+    }
+
+    .source-link:hover {
+      color: #111;
+      border-bottom-color: #111;
+    }
+
+    .deal-meta {
+      text-align: right;
+    }
+
+    .deal-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+      color: #111;
+    }
+
+    .deal-source {
+      font-size: 10px;
+      color: #888;
+      font-weight: 300;
+      display: block;
+      margin-top: 5px;
+      line-height: 1.7;
+    }
+
+    .cred-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+    }
+
+    .cred-high {
+      background: #1D9E75;
+    }
+
+    .cred-med {
+      background: #BA7517;
+    }
+
+    /* ── Two column ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .region-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 0.5px solid #ddd;
+      font-size: 13px;
+    }
+
+    .region-name {
+      min-width: 110px;
+      font-weight: 400;
+      color: #111;
+    }
+
+    .region-bar-wrap {
+      flex: 1;
+      margin: 0 10px;
+      height: 2px;
+      background: #ddd;
+    }
+
+    .region-bar {
+      height: 100%;
+      background: #111;
+    }
+
+    .region-count {
+      font-weight: 300;
+      color: #888;
+      font-size: 13px;
+      min-width: 20px;
+      text-align: right;
+    }
+
+    .sector-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 0.5px solid #ddd;
+      font-size: 13px;
+      font-weight: 300;
+      color: #888;
+    }
+
+    .sector-item span:first-child {
+      color: #111;
+      font-weight: 400;
+    }
+
+    /* ── Analyst note ── */
+    .analyst-box {
+      border-left: 2px solid #111;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+    }
+
+    .analyst-label {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #888;
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+
+    .analyst-text {
+      font-size: 13.5px;
+      line-height: 1.7;
+      font-style: italic;
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      color: #111;
+    }
+
+    /* ── Watch section ── */
+    .watch-item {
+      padding: 14px 0;
+      border-bottom: 0.5px solid #ddd;
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .watch-item:last-child {
+      border-bottom: none;
+    }
+
+    .watch-headline {
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+      margin-bottom: 4px;
+      font-style: italic;
+      color: #666;
+    }
+
+    .watch-note {
+      font-size: 12px;
+      font-weight: 300;
+      color: #888;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .watch-meta {
+      text-align: right;
+      font-size: 10px;
+      color: #888;
+      font-weight: 300;
+      line-height: 2;
+    }
+
+    /* ── Footer ── */
+    .nl-footer {
+      border-top: 0.5px solid #bbb;
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+    }
+
+    .footer-note {
+      font-size: 10px;
+      color: #aaa;
+      font-weight: 300;
+    }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #aaa;
+    }
+
+    /* ── Deal block wrapper ── */
+    .deal-block {
+      margin-bottom: 28px;
+    }
+
+    .watch-block {
+      margin-bottom: 32px;
+    }
+
+    /* ════════════════════════════════
+     PRINT / PDF styles
+     Use browser Print → Save as PDF
+     Chrome: best results at 90% scale, A4, no margins
+  ════════════════════════════════ */
+    @media print {
+      @page {
+        size: A4;
+        margin: 16mm 18mm;
+      }
+
+      body {
+        background: #fff;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #toolbar {
+        display: none !important;
+      }
+
+      #newsletter {
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
+
+      .deal-item,
+      .watch-item {
+        break-inside: avoid;
+      }
+
+      .analyst-box {
+        break-inside: avoid;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .source-link {
+        border-bottom: none;
+      }
+
+      .edition-bar,
+      .snapshot-value,
+      .deal-headline,
+      .deal-value,
+      .masthead-title,
+      .region-bar,
+      .analyst-text {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Toolbar (hidden on print) ── -->
+  <div id="toolbar">
+    <span id="toolbar-label"
+      style="font-family:'Source Serif 4',serif;font-size:12px;font-weight:300;color:#555;letter-spacing:0.3px;">
+      FMCG Deal Intelligence — Newsletter Generator
+    </span>
+    <button class="btn" onclick="document.getElementById('file-input').click()">Load JSON</button>
+    <input type="file" id="file-input" accept=".json" style="display:none" onchange="loadJSON(event)">
+    <button class="btn btn-primary" onclick="window.print()">Download PDF</button>
+  </div>
+
+  <!-- ── Newsletter output ── -->
+  <div id="newsletter">
+    <!-- rendered by JS below -->
+  </div>
+
+  <!-- ── Try to load local JS data file if running statically ── -->
+  <script src="newsletter_data.js"></script>
+
+  <script>
+    /* ── Default data (newsletter_data.json inlined) ── */
+    const DEFAULT_DATA = {
+      "meta": {
+        "title": "FMCG Deal Intelligence",
+        "subtitle": "M&A & Investments · Benori Research",
+        "week": "17–21 March 2026",
+        "issue": 12
+      },
+      "snapshot": {
+        "total_deals": 14,
+        "ma_count": 8,
+        "investment_count": 6,
+        "avg_deal_size": "$280M",
+        "confirmed": 11,
+        "watch": 3
+      },
+      "confirmed_deals": [
+        {
+          "headline": "Unilever acquires health snack brand Graze & Co. in $620M North America push",
+          "body": "Unilever extends its premium snacking portfolio targeting the $12B health-snack category. The deal adds six DTC SKUs and a 200,000 sq ft manufacturing footprint in Ohio.",
+          "tags": ["Acquisition", "Health & Wellness", "North America"],
+          "deal_value": "$620M",
+          "deal_type": "M&A",
+          "source_name": "Reuters",
+          "source_url": "https://www.reuters.com",
+          "source_date": "18 Mar 2026",
+          "credibility": "high",
+          "verified_sources": 3
+        },
+        {
+          "headline": "KKR leads $200M Series C in Indian D2C nutrition brand Slurrp Farm",
+          "body": "Signals continued PE appetite for emerging-market FMCG. Funds earmarked for Southeast Asia expansion and a new toddler-nutrition product line launching Q3.",
+          "tags": ["Series C", "Nutrition", "Asia-Pacific"],
+          "deal_value": "$200M",
+          "deal_type": "Investment",
+          "source_name": "Economic Times",
+          "source_url": "https://economictimes.indiatimes.com",
+          "source_date": "19 Mar 2026",
+          "credibility": "high",
+          "verified_sources": 2
+        },
+        {
+          "headline": "Carlyle Group acquires 40% stake in Brazilian beverage group Ambev Foods",
+          "body": "Carlyle's largest FMCG play in Latin America in three years. Ambev Foods operates across juice, RTD coffee, and plant-based beverages in seven LATAM markets.",
+          "tags": ["Stake Acquisition", "Beverages", "Latin America"],
+          "deal_value": "$480M",
+          "deal_type": "Investment",
+          "source_name": "Bloomberg",
+          "source_url": "https://www.bloomberg.com",
+          "source_date": "20 Mar 2026",
+          "credibility": "high",
+          "verified_sources": 4
+        },
+        {
+          "headline": "Reckitt divests infant nutrition arm to Advent International for $310M",
+          "body": "Part of Reckitt's ongoing portfolio rationalisation. Advent plans to reposition the brand toward premium organic formulations and expand into Middle East markets.",
+          "tags": ["Divestiture", "Infant Nutrition", "Europe"],
+          "deal_value": "$310M",
+          "deal_type": "M&A",
+          "source_name": "Financial Times",
+          "source_url": "https://www.ft.com",
+          "source_date": "17 Mar 2026",
+          "credibility": "high",
+          "verified_sources": 3
+        }
+      ],
+      "regions": [
+        { "name": "North America", "count": 5, "pct": 90 },
+        { "name": "Europe", "count": 4, "pct": 65 },
+        { "name": "Asia-Pacific", "count": 3, "pct": 50 },
+        { "name": "Latin America", "count": 2, "pct": 30 }
+      ],
+      "sectors": [
+        { "name": "Health & Wellness", "count": 4 },
+        { "name": "Beverages", "count": 3 },
+        { "name": "Dairy", "count": 3 },
+        { "name": "Personal Care", "count": 2 },
+        { "name": "Packaged Foods", "count": 2 }
+      ],
+      "analyst_note": "Private equity interest in FMCG remains elevated — particularly in health & wellness and D2C formats. Cross-border M&A is accelerating in dairy and beverages ahead of Q2, with acquirers favouring brands that combine proven DTC channels with manufacturing self-sufficiency.",
+      "watch_deals": [
+        {
+          "headline": "Nestlé and Lactalis reported to be in early talks over dairy division merger",
+          "note": "No binding agreement. Both parties declined to comment. Combined dairy revenue would exceed $18B. Monitor for official statements.",
+          "tag": "Unconfirmed",
+          "source_name": "Financial Times",
+          "source_url": "https://www.ft.com",
+          "source_date": "17 Mar 2026"
+        },
+        {
+          "headline": "Hindustan Unilever said to be evaluating acquisition of regional spice brand Everest Foods",
+          "note": "Circulating in Indian business press. No regulatory filing. Deal size estimated at ₹3,200 Cr. HUL has not responded to queries.",
+          "tag": "Rumour",
+          "source_name": "Business Standard",
+          "source_url": "https://www.business-standard.com",
+          "source_date": "19 Mar 2026"
+        }
+      ]
+    };
+
+    /* ── Helpers ── */
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function sectionRule(label) {
+      return `<div class="section-rule">
+      <span class="section-label">${esc(label)}</span>
+      <div class="section-line"></div>
+    </div>`;
+    }
+
+    /* ── Render ── */
+    function render(data) {
+      const m = data.meta;
+      const s = data.snapshot;
+
+      /* Masthead */
+      let html = `
+    <div class="masthead">
+      <div class="masthead-title">${esc(m.title)}</div>
+      <div class="masthead-meta">Week of ${esc(m.week)} &nbsp;·&nbsp; Issue No. ${esc(m.issue)}<br>${esc(m.subtitle)}</div>
+    </div>
+    <div class="edition-bar">${s.total_deals} deals tracked &nbsp;·&nbsp; ${s.confirmed} confirmed &nbsp;·&nbsp; ${s.watch} flagged for watch</div>`;
+
+      /* Snapshot */
+      html += `<div class="snapshot-grid">
+      <div class="snapshot-cell"><div class="snapshot-label">Total deals</div><div class="snapshot-value">${esc(s.total_deals)}</div><div class="snapshot-sub">This week</div></div>
+      <div class="snapshot-cell"><div class="snapshot-label">M&amp;A</div><div class="snapshot-value">${esc(s.ma_count)}</div><div class="snapshot-sub">Acquisitions &amp; mergers</div></div>
+      <div class="snapshot-cell"><div class="snapshot-label">Investments</div><div class="snapshot-value">${esc(s.investment_count)}</div><div class="snapshot-sub">PE / VC / Series rounds</div></div>
+      <div class="snapshot-cell"><div class="snapshot-label">Avg deal size</div><div class="snapshot-value">${esc(s.avg_deal_size)}</div><div class="snapshot-sub">Disclosed deals only</div></div>
+    </div>`;
+
+      /* Confirmed deals */
+      html += sectionRule('Confirmed deals');
+      html += `<div class="deal-block">`;
+      for (const d of data.confirmed_deals) {
+        const tags = d.tags.map(t => `<span class="deal-tag">${esc(t)}</span>`).join('');
+        const dot = d.credibility === 'high' ? 'cred-high' : 'cred-med';
+        html += `<div class="deal-item">
+        <div>
+          <div class="deal-headline">${esc(d.headline)}</div>
+          <div class="deal-body">${esc(d.body)}</div>
+          <div class="tags">${tags}</div>
+          <a class="source-link" href="${esc(d.source_url)}" target="_blank">${esc(d.source_name)} · ${esc(d.source_date)} →</a>
+        </div>
+        <div class="deal-meta">
+          <span class="deal-value">${esc(d.deal_value)}</span>
+          <span class="deal-tag">${esc(d.deal_type)}</span>
+          <span class="deal-source"><span class="cred-dot ${dot}"></span>High credibility</span>
+          <span class="deal-source">Verified · ${esc(d.verified_sources)} sources</span>
+        </div>
+      </div>`;
+      }
+      html += `</div>`;
+
+      /* Region + Sector */
+      html += `<div class="two-col">`;
+
+      html += `<div>${sectionRule('Deals by region')}`;
+      for (const r of data.regions) {
+        html += `<div class="region-item">
+        <span class="region-name">${esc(r.name)}</span>
+        <div class="region-bar-wrap"><div class="region-bar" style="width:${r.pct}%"></div></div>
+        <span class="region-count">${r.count}</span>
+      </div>`;
+      }
+      html += `</div>`;
+
+      html += `<div>${sectionRule('By sub-sector')}`;
+      for (const sec of data.sectors) {
+        html += `<div class="sector-item"><span>${esc(sec.name)}</span><span>${sec.count} deals</span></div>`;
+      }
+      html += `</div></div>`;
+
+      /* Analyst note */
+      html += `<div class="analyst-box">
+      <div class="analyst-label">Editorial perspective</div>
+      <div class="analyst-text">"${esc(data.analyst_note)}"</div>
+    </div>`;
+
+      /* To Watch */
+      html += sectionRule('To watch — unconfirmed & developing');
+      html += `<div class="watch-block">`;
+      for (const w of data.watch_deals) {
+        html += `<div class="watch-item">
+        <div>
+          <div class="watch-headline">${esc(w.headline)}</div>
+          <div class="watch-note">${esc(w.note)}</div>
+          <a class="source-link" href="${esc(w.source_url)}" target="_blank">${esc(w.source_name)} · ${esc(w.source_date)} →</a>
+        </div>
+        <div class="watch-meta">
+          <span class="watch-tag">${esc(w.tag)}</span><br>
+          <span class="cred-dot cred-med"></span>1 source only
+        </div>
+      </div>`;
+      }
+      html += `</div>`;
+
+      /* Footer */
+      html += `<div class="nl-footer">
+      <div class="footer-note">All deals in "To Watch" are excluded from headline metrics.</div>
+      <div class="footer-brand">${esc(m.title)}</div>
+    </div>`;
+
+      document.getElementById('newsletter').innerHTML = html;
+      document.title = `${m.title} — Issue ${m.issue}`;
+    }
+
+    /* ── Load JSON from file ── */
+    function loadJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          render(data);
+        } catch (err) {
+          alert('Invalid JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ── Boot with injected data or default data ── */
+    const initialData = window.__NEWSLETTER_DATA__ || DEFAULT_DATA;
+    render(initialData);
+  </script>
+</body>
+
+</html>

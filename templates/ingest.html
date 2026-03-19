@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="source-grid">
+    <div class="source-card selected" id="src-upload" onclick="selectSource('upload')">
+        <div class="source-icon">
+            <svg viewBox="0 0 16 16">
+                <path d="M8 10V3M5 6l3-3 3 3" />
+                <path d="M3 11v1a1 1 0 001 1h8a1 1 0 001-1v-1" />
+            </svg>
+        </div>
+        <div class="source-name">Upload CSV</div>
+        <div class="source-desc">Drop your own deal file</div>
+    </div>
+    <div class="source-card" id="src-sample" onclick="selectSource('sample')">
+        <div class="source-icon">
+            <svg viewBox="0 0 16 16">
+                <rect x="2" y="3" width="12" height="10" rx="1" />
+                <path d="M5 7h6M5 10h4" />
+            </svg>
+        </div>
+        <div class="source-name">Use sample data</div>
+        <div class="source-desc">{{ sample_rows }} rows · pre-loaded</div>
+    </div>
+    <div class="source-card" id="src-fetch" onclick="selectSource('fetch')" style="opacity:.5;cursor:default">
+        <div class="source-icon">
+            <svg viewBox="0 0 16 16">
+                <circle cx="8" cy="8" r="5" />
+                <path d="M8 3a7 7 0 010 10M3 8h10" />
+            </svg>
+        </div>
+        <div class="source-name">Fetch live data</div>
+        <div class="source-desc">RSS / API · coming soon</div>
+    </div>
+</div>
+
+<!-- Upload zone -->
+<div id="upload-zone">
+    <form id="upload-form" hx-post="/upload" hx-target="#upload-result" hx-encoding="multipart/form-data">
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('csv-file').click()">
+            <div class="drop-title">Drop CSV here or click to browse</div>
+            <div class="drop-sub">Columns: Date · Headline · Source_Link (minimum required)</div>
+        </div>
+        <input type="file" id="csv-file" name="file" accept=".csv" style="display:none"
+            onchange="this.form.dispatchEvent(new Event('submit', {cancelable:true}))">
+    </form>
+</div>
+
+<!-- Sample zone (hidden by default) -->
+<div id="sample-zone" style="display:none">
+    <div class="file-loaded">
+        <div>
+            <div class="file-name">data.csv (sample)</div>
+            <div class="file-meta">{{ sample_rows }} rows · pre-loaded FMCG deals</div>
+        </div>
+        <div class="file-badge">Ready</div>
+    </div>
+</div>
+
+<!-- Upload result target -->
+<div id="upload-result"></div>
+
+{% if message %}
+<div class="notice">{{ message }}</div>
+{% endif %}
+
+<div class="btn-row">
+    <a class="btn" href="/preview" id="preview-btn" {% if not data_loaded %}style="pointer-events:none;opacity:.5" {%
+        endif %}>Preview data →</a>
+    <form method="post" action="/use-sample" id="sample-form" style="display:none">
+        <button type="submit" class="btn primary">Use sample & run →</button>
+    </form>
+    <a class="btn primary" href="/run" id="run-btn" {% if not data_loaded %}style="pointer-events:none;opacity:.5" {%
+        endif %}>Run pipeline →</a>
+</div>
+
+<script>
+    function selectSource(src) {
+        document.querySelectorAll('.source-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById('src-' + src).classList.add('selected');
+        document.getElementById('upload-zone').style.display = src === 'upload' ? 'block' : 'none';
+        document.getElementById('sample-zone').style.display = src === 'sample' ? 'block' : 'none';
+        document.getElementById('sample-form').style.display = src === 'sample' ? 'block' : 'none';
+        document.getElementById('run-btn').style.display = src === 'sample' ? 'none' : 'inline-flex';
+    }
+
+    // Drag & drop
+    const dz = document.getElementById('drop-zone');
+    if (dz) {
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', e => {
+            e.preventDefault(); dz.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                document.getElementById('csv-file').files = e.dataTransfer.files;
+                document.getElementById('upload-form').dispatchEvent(new Event('submit', { cancelable: true }));
+            }
+        });
+    }
+</script>
+{% endblock %}

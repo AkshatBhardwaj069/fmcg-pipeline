@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Deals</div>
+        <div class="stat-val">{{ snapshot.total_deals }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">M&A</div>
+        <div class="stat-val">{{ snapshot.ma_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Investments</div>
+        <div class="stat-val">{{ snapshot.investment_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Avg Size</div>
+        <div class="stat-val">{{ snapshot.avg_deal_size }}</div>
+    </div>
+</div>
+
+<div class="sec-label">Confirmed deals</div>
+<div style="margin-bottom:18px">
+    {% for deal in confirmed_deals %}
+    <div class="deal-row">
+        <div class="deal-num">{{ loop.index }}</div>
+        <div class="deal-info">
+            <div class="deal-name">{{ deal.headline }}</div>
+            <div class="deal-sub">{{ deal.deal_type }} · <a href="{{ deal.source_url }}" target="_blank"
+                    style="color:var(--text-secondary)">{{ deal.source_name }}</a> · {{ deal.source_date }}</div>
+        </div>
+        <div class="deal-val">{{ deal.deal_value }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if watch_deals %}
+<div class="sec-label">To watch</div>
+<div style="margin-bottom:6px">
+    {% for deal in watch_deals %}
+    <div class="watch-row">
+        <div class="watch-name">{{ deal.headline }}</div>
+        <span class="chip chip-amber">{{ deal.tag }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if analyst_note %}
+<div class="sec-label" style="margin-top:16px">Analyst Note</div>
+<div class="notice" style="font-style:italic;line-height:1.8">{{ analyst_note }}</div>
+{% endif %}
+
+<div class="action-row">
+    <a class="action-btn" href="/">← New run</a>
+    <a class="action-btn" href="/download/json">Download JSON</a>
+    <a class="action-btn" href="/newsletter" target="_blank">Open Newsletter</a>
+    <a class="action-btn primary" href="/newsletter?print=1" target="_blank"
+        onclick="setTimeout(()=>window.open('/newsletter?print=1','_blank'),100);return false;">Download PDF</a>
+</div>
+{% endblock %}
