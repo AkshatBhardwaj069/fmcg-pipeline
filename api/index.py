@@ -270,18 +270,21 @@ async def run_stream():
 
             # Save result
             result_data = newsletter.model_dump()
-            with open(OUTPUT_JSON, "w", encoding="utf-8") as f:
-                json.dump(result_data, f, indent=2, ensure_ascii=False)
-            
-            # Also save as .js for static local HTML access
-            js_path = str(OUTPUT_JSON).replace(".json", ".js")
-            with open(js_path, "w", encoding="utf-8") as f:
-                f.write("window.__NEWSLETTER_DATA__ = ")
-                json.dump(result_data, f, indent=2, ensure_ascii=False)
-                f.write(";\n")
-
-
             app_state["result"] = result_data
+
+            try:
+                with open(OUTPUT_JSON, "w", encoding="utf-8") as f:
+                    json.dump(result_data, f, indent=2, ensure_ascii=False)
+                
+                # Also save as .js for static local HTML access
+                js_path = str(OUTPUT_JSON).replace(".json", ".js")
+                with open(js_path, "w", encoding="utf-8") as f:
+                    f.write("window.__NEWSLETTER_DATA__ = ")
+                    json.dump(result_data, f, indent=2, ensure_ascii=False)
+                    f.write(";\n")
+            except OSError as e:
+                # Vercel throws Read-only file system (Errno 30)
+                yield send({"log": f"[~] Skipping local file save on Vercel: {str(e)}", "level": "lw"})
 
             yield send({
                 "stage": 5, "status": "done",
@@ -332,8 +335,14 @@ async def output_page(request: Request):
 
 @app.get("/download/json")
 async def download_json():
+    result = app_state.get("result")
+    
+    if result:
+        return result
+        
     if not OUTPUT_JSON.exists():
         return Response(content="No output yet. Run the pipeline first.", status_code=404)
+        
     return FileResponse(
         str(OUTPUT_JSON),
         media_type="application/json",
@@ -349,9 +358,14 @@ async def newsletter_page(request: Request, print: Optional[int] = None):
     html = NEWSLETTER_HTML.read_text(encoding="utf-8")
 
     # Inject the JSON data inline so the newsletter works standalone
-    if OUTPUT_JSON.exists():
-        data = OUTPUT_JSON.read_text(encoding="utf-8")
-        inject = f'<script>window.__NEWSLETTER_DATA__ = {data};</script>'
+    data_json = None
+    if app_state.get("result"):
+        data_json = json.dumps(app_state["result"])
+    elif OUTPUT_JSON.exists():
+        data_json = OUTPUT_JSON.read_text(encoding="utf-8")
+        
+    if data_json:
+        inject = f'<script>window.__NEWSLETTER_DATA__ = {data_json};</script>'
         html = html.replace('</head>', f'{inject}\n</head>')
 
     # Remove the static js script tag to avoid 404 since it's injected above
