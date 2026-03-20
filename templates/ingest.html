@@ -56,6 +56,30 @@
     </div>
 </div>
 
+<!-- Fetch date range zone (hidden by default) -->
+<div id="fetch-zone" style="display:none">
+    <div class="file-loaded" style="flex-direction:column;align-items:stretch;gap:12px">
+        <div style="font-size:.85rem;color:var(--muted);margin-bottom:4px">
+            Choose a date range for the live search. Leave blank to use the current month.
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px">
+                <label for="fetch-start"
+                    style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Start
+                    Date</label>
+                <input type="date" id="fetch-start" class="date-input" onchange="validateDates()">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px">
+                <label for="fetch-end"
+                    style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">End Date
+                    <span id="end-required" style="color:var(--red);display:none">*</span></label>
+                <input type="date" id="fetch-end" class="date-input" onchange="validateDates()">
+            </div>
+        </div>
+        <div id="date-hint" style="font-size:.8rem;color:var(--muted);font-style:italic"></div>
+    </div>
+</div>
+
 <!-- Upload result target -->
 <div id="upload-result"></div>
 
@@ -71,11 +95,15 @@
 </div>
 
 <script>
+    let currentSource = 'upload';
+
     function selectSource(src) {
+        currentSource = src;
         document.querySelectorAll('.source-card').forEach(c => c.classList.remove('selected'));
         document.getElementById('src-' + src).classList.add('selected');
         document.getElementById('upload-zone').style.display = src === 'upload' ? 'block' : 'none';
         document.getElementById('sample-zone').style.display = src === 'sample' ? 'block' : 'none';
+        document.getElementById('fetch-zone').style.display = src === 'fetch' ? 'block' : 'none';
 
         let hasData = false;
         if (src === 'sample') hasData = true;
@@ -87,8 +115,60 @@
         const canRun = hasData || src === 'fetch';
         document.getElementById('run-btn').style.pointerEvents = canRun ? 'auto' : 'none';
         document.getElementById('run-btn').style.opacity = canRun ? '1' : '0.5';
-        document.getElementById('run-btn').href = src === 'fetch' ? '/run?source=fetch' : '/run';
-        document.getElementById('run-btn').textContent = src === 'fetch' ? 'Fetch Live Data & Run →' : 'Run pipeline →';
+        document.getElementById('run-btn').textContent = src === 'fetch' ? 'Fetch & Run Pipeline →' : 'Run pipeline →';
+        updateFetchUrl();
+    }
+
+    function updateFetchUrl() {
+        const btn = document.getElementById('run-btn');
+        if (currentSource !== 'fetch') {
+            btn.href = '/run';
+            return;
+        }
+        const start = document.getElementById('fetch-start').value;
+        const end = document.getElementById('fetch-end').value;
+        let url = '/run?source=fetch';
+        if (start) url += '&start=' + start;
+        if (end) url += '&end=' + end;
+        btn.href = url;
+    }
+
+    function validateDates() {
+        const startEl = document.getElementById('fetch-start');
+        const endEl = document.getElementById('fetch-end');
+        const hint = document.getElementById('date-hint');
+        const reqSpan = document.getElementById('end-required');
+        const runBtn = document.getElementById('run-btn');
+
+        const start = startEl.value;
+        const end = endEl.value;
+
+        if (start && !end) {
+            reqSpan.style.display = 'inline';
+            hint.textContent = 'Please select an end date to complete the range.';
+            hint.style.color = 'var(--red)';
+            runBtn.style.pointerEvents = 'none';
+            runBtn.style.opacity = '0.5';
+        } else if (!start && !end) {
+            reqSpan.style.display = 'none';
+            hint.textContent = 'Defaults to the current month.';
+            hint.style.color = 'var(--muted)';
+            runBtn.style.pointerEvents = 'auto';
+            runBtn.style.opacity = '1';
+        } else if (start && end && start > end) {
+            reqSpan.style.display = 'none';
+            hint.textContent = 'Start date cannot be after end date.';
+            hint.style.color = 'var(--red)';
+            runBtn.style.pointerEvents = 'none';
+            runBtn.style.opacity = '0.5';
+        } else {
+            reqSpan.style.display = 'none';
+            hint.textContent = 'Custom range: ' + (start || '(month start)') + ' → ' + (end || '(today)');
+            hint.style.color = 'var(--green)';
+            runBtn.style.pointerEvents = 'auto';
+            runBtn.style.opacity = '1';
+        }
+        updateFetchUrl();
     }
 
     // Drag & drop

@@ -268,10 +268,14 @@ def gather(apikey: str) -> list[Article]:
     return all_articles
 
 
-async def async_gather_stream(apikey: str):
+async def async_gather_stream(apikey: str, start_date: str = None, end_date: str = None):
     """Async generator to yield progress logs and final articles back to FastAPI SSE."""
     client = TavilyClient(api_key=apikey)
-    start_date, end_date = month_bounds()
+    
+    # Use custom dates if provided, otherwise default to current month
+    if not start_date or not end_date:
+        start_date, end_date = month_bounds()
+    
     today = datetime.now(timezone.utc)
 
     yield {"type": "log", "msg": f"Window: {start_date} → {end_date} ({today.strftime('%B %Y')})"}

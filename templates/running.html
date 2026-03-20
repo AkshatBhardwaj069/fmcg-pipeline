@@ -65,7 +65,7 @@
 </div>
 
 <script>
-    const evtSource = new EventSource('/run/stream{% if source %}?source={{ source }}{% endif %}');
+    const evtSource = new EventSource('/run/stream{% if source %}?source={{ source }}{% if start %}&start={{ start }}{% endif %}{% if end %}&end={{ end }}{% endif %}{% endif %}');
     const logBox = document.getElementById('log-box');
 
     evtSource.onmessage = function (e) {

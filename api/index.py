@@ -141,7 +141,7 @@ async def preview(request: Request):
 
 
 @app.get("/run", response_class=HTMLResponse)
-async def run_page(request: Request, source: Optional[str] = None):
+async def run_page(request: Request, source: Optional[str] = None, start: Optional[str] = None, end: Optional[str] = None):
     if source != "fetch" and not app_state["rows"]:
         rows = load_csv(str(DATA_CSV))
         app_state["rows"] = rows
@@ -151,11 +151,13 @@ async def run_page(request: Request, source: Optional[str] = None):
         "request": request,
         "step": 3,
         "source": source,
+        "start": start,
+        "end": end,
     })
 
 
 @app.get("/run/stream")
-async def run_stream(source: Optional[str] = None):
+async def run_stream(source: Optional[str] = None, start: Optional[str] = None, end: Optional[str] = None):
     """SSE endpoint — runs the pipeline and streams progress events."""
 
     async def event_generator():
@@ -169,11 +171,12 @@ async def run_stream(source: Optional[str] = None):
                     yield send({"error": "TAVILY_API_KEY is not set in environment.", "log": "[ERROR] Missing Tavily API Key", "level": "le"})
                     return
                 
-                yield send({"stage": 0, "status": "running", "detail": "Gathering live news articles…", "log": "[~] Starting Tavily Live Gatherer…", "level": "lb"})
+                date_label = f"{start} → {end}" if start and end else "current month"
+                yield send({"stage": 0, "status": "running", "detail": f"Gathering live news ({date_label})…", "log": f"[~] Starting Tavily Live Gatherer ({date_label})…", "level": "lb"})
                 await asyncio.sleep(0.1)
                 
                 fetched_articles = []
-                async for event in async_gather_stream(apikey):
+                async for event in async_gather_stream(apikey, start_date=start, end_date=end):
                     if event["type"] == "log":
                         yield send({"stage": 0, "status": "running", "detail": "Searching for recent FMCG deals…", "log": event["msg"], "level": "lw"})
                     elif event["type"] == "result":
