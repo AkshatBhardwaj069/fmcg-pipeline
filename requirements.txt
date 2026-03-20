@@ -7,3 +7,6 @@ pydantic
 httpx
 beautifulsoup4
 python-dotenv
+tavily-python
+rapidfuzz
+python-dateutil

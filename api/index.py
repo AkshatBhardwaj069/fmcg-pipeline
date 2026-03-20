@@ -42,6 +42,7 @@ from script import (
     scrape_url, RateLimiter, format_value,
     RATE_LIMIT_ENABLED, MODEL, BASE_URL,
 )
+from tavily_gatherer import async_gather_stream, deduplicate
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 GOOGLE_API_KEY = os.getenv("google_key")
@@ -140,8 +141,8 @@ async def preview(request: Request):
 
 
 @app.get("/run", response_class=HTMLResponse)
-async def run_page(request: Request):
-    if not app_state["rows"]:
+async def run_page(request: Request, source: Optional[str] = None):
+    if source != "fetch" and not app_state["rows"]:
         rows = load_csv(str(DATA_CSV))
         app_state["rows"] = rows
         app_state["filename"] = "data.csv (sample)"
@@ -149,11 +150,12 @@ async def run_page(request: Request):
     return templates.TemplateResponse("running.html", {
         "request": request,
         "step": 3,
+        "source": source,
     })
 
 
 @app.get("/run/stream")
-async def run_stream():
+async def run_stream(source: Optional[str] = None):
     """SSE endpoint — runs the pipeline and streams progress events."""
 
     async def event_generator():
@@ -161,10 +163,43 @@ async def run_stream():
             return f"data: {json.dumps(data)}\n\n"
 
         try:
-            rows = app_state["rows"]
-            if not rows:
-                rows = load_csv(str(DATA_CSV))
+            if source == "fetch":
+                apikey = os.getenv("TAVILY_API_KEY")
+                if not apikey:
+                    yield send({"error": "TAVILY_API_KEY is not set in environment.", "log": "[ERROR] Missing Tavily API Key", "level": "le"})
+                    return
+                
+                yield send({"stage": 0, "status": "running", "detail": "Gathering live news articles…", "log": "[~] Starting Tavily Live Gatherer…", "level": "lb"})
+                await asyncio.sleep(0.1)
+                
+                fetched_articles = []
+                async for event in async_gather_stream(apikey):
+                    if event["type"] == "log":
+                        yield send({"stage": 0, "status": "running", "detail": "Searching for recent FMCG deals…", "log": event["msg"], "level": "lw"})
+                    elif event["type"] == "result":
+                        fetched_articles = event["articles"]
+                        
+                # Deduplicate and convert to pipeline format
+                unique_articles = deduplicate(fetched_articles)
+                rows = [RawRow(
+                    date=a.date,
+                    headline=a.headline,
+                    source_link=a.url
+                ) for a in unique_articles]
+                
                 app_state["rows"] = rows
+                app_state["filename"] = "Tavily Live Source"
+                
+                yield send({
+                    "stage": 0, "status": "done",
+                    "detail": f"{len(rows)} articles found",
+                    "log": f"[✓] Gatherer complete: {len(rows)} unique matching articles", "level": "lg"
+                })
+            else:
+                rows = app_state["rows"]
+                if not rows:
+                    rows = load_csv(str(DATA_CSV))
+                    app_state["rows"] = rows
 
             client = OpenAI(base_url=BASE_URL, api_key=OPENROUTER_API_KEY)
             aclient = AsyncOpenAI(base_url=BASE_URL, api_key=OPENROUTER_API_KEY)

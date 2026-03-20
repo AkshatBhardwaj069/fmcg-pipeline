@@ -1,6 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
 <div id="pipeline-stages">
+    {% if source == 'fetch' %}
+    <div class="stage-row" id="stage-0">
+        <div class="stage-dot s-wait" id="d0">0</div>
+        <div class="stage-body">
+            <div class="stage-name">Live Deal Gatherer (Tavily)</div>
+            <div class="stage-detail" id="det0">Waiting…</div>
+        </div>
+        <div class="stage-time" id="t0">—</div>
+    </div>
+    {% endif %}
+
     <div class="stage-row" id="stage-1">
         <div class="stage-dot s-wait" id="d1">1</div>
         <div class="stage-body">
@@ -54,7 +65,7 @@
 </div>
 
 <script>
-    const evtSource = new EventSource('/run/stream');
+    const evtSource = new EventSource('/run/stream{% if source %}?source={{ source }}{% endif %}');
     const logBox = document.getElementById('log-box');
 
     evtSource.onmessage = function (e) {

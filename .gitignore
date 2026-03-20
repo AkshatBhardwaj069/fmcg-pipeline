@@ -20,3 +20,11 @@ env/
 # Old backups
 wait/
 working/
+
+# Search and scratch files
+.DS_Store
+raw_deals.csv
+datanew.csv
+data copy.csv
+new.ipynb
+*.log

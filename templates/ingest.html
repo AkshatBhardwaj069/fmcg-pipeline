@@ -21,7 +21,7 @@
         <div class="source-name">Use sample data</div>
         <div class="source-desc">{{ sample_rows }} rows · pre-loaded</div>
     </div>
-    <div class="source-card" id="src-fetch" onclick="selectSource('fetch')" style="opacity:.5;cursor:default">
+    <div class="source-card" id="src-fetch" onclick="selectSource('fetch')">
         <div class="source-icon">
             <svg viewBox="0 0 16 16">
                 <circle cx="8" cy="8" r="5" />
@@ -29,7 +29,7 @@
             </svg>
         </div>
         <div class="source-name">Fetch live data</div>
-        <div class="source-desc">RSS / API · coming soon</div>
+        <div class="source-desc">Tavily semantic gatherer</div>
     </div>
 </div>
 
@@ -81,10 +81,14 @@
         if (src === 'sample') hasData = true;
         {% if data_loaded %} hasData = true; {% endif %}
 
-        document.getElementById('preview-btn').style.pointerEvents = hasData ? 'auto' : 'none';
-        document.getElementById('preview-btn').style.opacity = hasData ? '1' : '0.5';
-        document.getElementById('run-btn').style.pointerEvents = hasData ? 'auto' : 'none';
-        document.getElementById('run-btn').style.opacity = hasData ? '1' : '0.5';
+        document.getElementById('preview-btn').style.pointerEvents = (hasData && src !== 'fetch') ? 'auto' : 'none';
+        document.getElementById('preview-btn').style.opacity = (hasData && src !== 'fetch') ? '1' : '0.5';
+
+        const canRun = hasData || src === 'fetch';
+        document.getElementById('run-btn').style.pointerEvents = canRun ? 'auto' : 'none';
+        document.getElementById('run-btn').style.opacity = canRun ? '1' : '0.5';
+        document.getElementById('run-btn').href = src === 'fetch' ? '/run?source=fetch' : '/run';
+        document.getElementById('run-btn').textContent = src === 'fetch' ? 'Fetch Live Data & Run →' : 'Run pipeline →';
     }
 
     // Drag & drop
